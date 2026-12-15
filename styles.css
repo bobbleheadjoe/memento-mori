@@ -1,0 +1,561 @@
+/* Memento Mori. Uses the theme's own colors and sizes (plus the Practical PKM purple-to-blue for time that has
+   passed), and never sets text below the theme's small UI size. The boxes scale to the space; the text doesn't. */
+
+/* ---------- the bar (in notes and in the view) ---------- */
+
+.mm-bar-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.mm-bar-name {
+	min-width: 2.6em;
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+	font-variant-numeric: tabular-nums;
+}
+
+.mm-bar {
+	flex: 1;
+	min-width: 60px;
+	height: 10px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+	overflow: hidden;
+}
+
+.mm-bar-fill {
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, #c322ff 0%, #2469ff 100%);
+}
+
+.mm-bar-pct {
+	min-width: 3.4em;
+	text-align: right;
+	font-size: var(--font-ui-medium);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
+
+.mm-bar-pct:empty {
+	display: none;
+}
+
+/* ---------- a block in a note ---------- */
+
+.mm-block {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 4px 0;
+}
+
+.mm-heading {
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--text-muted);
+}
+
+.mm-hint {
+	font-size: var(--font-ui-medium);
+	color: var(--text-muted);
+}
+
+/* ---------- boxes: weeks of a life, days of a year ---------- */
+
+.mm-life,
+.mm-year {
+	width: 100%;
+	margin: 0 auto;
+}
+
+/* The poster: week numbers across the top, ages down the side, and one continuous grid of weeks. */
+.mm-poster {
+	display: grid;
+	grid-template-columns: 28px minmax(0, 1fr);
+	grid-template-rows: 18px auto;
+	width: 100%;
+}
+
+.mm-week-marks {
+	grid-column: 2;
+	grid-row: 1;
+	position: relative;
+}
+
+.mm-age-marks {
+	grid-column: 1;
+	grid-row: 2;
+	position: relative;
+}
+
+.mm-week-marks span,
+.mm-age-marks span {
+	position: absolute;
+	font-size: var(--font-ui-small);
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+}
+
+.mm-week-marks span {
+	bottom: 4px;
+	transform: translateX(-50%);
+}
+
+.mm-age-marks span {
+	right: 8px;
+	transform: translateY(-50%);
+}
+
+svg.mm-weeks {
+	grid-column: 2;
+	grid-row: 2;
+}
+
+svg.mm-weeks,
+svg.mm-days {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.mm-box.is-ahead {
+	fill: var(--background-modifier-border);
+}
+
+.mm-box.is-now {
+	fill: var(--text-normal);
+	animation: mm-now 2.4s ease-in-out infinite;
+}
+
+@keyframes mm-now {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.mm-box.is-now {
+		animation: none;
+	}
+}
+
+.mm-months {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.mm-month-names {
+	display: grid;
+	grid-template-rows: repeat(12, minmax(0, 1fr));
+	align-items: center;
+	font-size: var(--font-ui-small);
+	line-height: 1;
+	color: var(--text-faint);
+}
+
+.mm-caption {
+	min-height: 1.5em;
+	margin-top: 10px;
+	text-align: center;
+	font-size: var(--font-ui-small);
+	line-height: 1.5;
+	color: var(--text-faint);
+}
+
+/* In a note the poster sits at the left, so its caption lines up under the boxes. */
+.mm-block .mm-life .mm-caption {
+	padding-left: 28px;
+	text-align: left;
+}
+
+/* ---------- the year as months on a line ---------- */
+
+.mm-timeline {
+	container-type: inline-size;
+	container-name: mm-line;
+	padding: 4px 0 2px;
+}
+
+.mm-track {
+	position: relative;
+	display: flex;
+	gap: 2px;
+	height: 12px;
+}
+
+.mm-month {
+	flex-basis: 0;
+	flex-shrink: 1;
+	height: 100%;
+	overflow: hidden;
+	background: var(--background-modifier-border);
+}
+
+.mm-month:first-child {
+	border-radius: 999px 0 0 999px;
+}
+
+.mm-month:nth-last-child(2) {
+	border-radius: 0 999px 999px 0;
+}
+
+.mm-month-fill {
+	height: 100%;
+	background-repeat: no-repeat;
+}
+
+.mm-marker {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	width: 3px;
+	margin-left: -1.5px;
+	border-radius: 2px;
+	background: var(--text-normal);
+}
+
+.mm-track-names {
+	display: flex;
+	gap: 2px;
+	margin-top: 7px;
+}
+
+.mm-track-name {
+	flex-basis: 0;
+	flex-shrink: 1;
+	min-width: 0;
+	text-align: center;
+	font-size: var(--font-ui-small);
+	line-height: 1.2;
+	color: var(--text-faint);
+}
+
+.mm-track-name.is-now {
+	color: var(--text-normal);
+	font-weight: var(--font-semibold);
+}
+
+.mm-name-short {
+	display: none;
+}
+
+/* Twelve month names don't fit here, so they become initials. */
+@container mm-line (max-width: 439px) {
+	.mm-name-long {
+		display: none;
+	}
+
+	.mm-name-short {
+		display: inline;
+	}
+}
+
+/* ---------- the view ---------- */
+
+.mm-view.view-content {
+	padding: 0;
+	overflow: auto;
+	container-type: inline-size;
+	container-name: mm;
+}
+
+.mm-root {
+	box-sizing: border-box;
+	height: 100%;
+	max-width: 1080px;
+	margin: 0 auto;
+	/* The bottom padding keeps everything clear of Obsidian's status bar, which floats over the corner. */
+	padding: 12px 28px 36px;
+	display: flex;
+	flex-direction: column;
+}
+
+.mm-root button {
+	cursor: pointer;
+}
+
+.mm-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+}
+
+.mm-eyebrow {
+	background: linear-gradient(135deg, #c322ff 0%, #2469ff 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-bold);
+	text-transform: uppercase;
+	letter-spacing: 0.18em;
+}
+
+.mm-tabs {
+	display: flex;
+	padding: 3px;
+	border-radius: 999px;
+	background: var(--background-modifier-border);
+}
+
+.mm-root button.mm-tab {
+	height: auto;
+	padding: 4px 16px;
+	border: none;
+	border-radius: 999px;
+	box-shadow: none;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+}
+
+.mm-root button.mm-tab.is-current {
+	background: var(--background-primary);
+	color: var(--text-normal);
+}
+
+.mm-hero {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	margin-top: 12px;
+}
+
+.mm-hero .mm-bar-row {
+	flex: 1;
+}
+
+.mm-hero .mm-bar {
+	height: 12px;
+}
+
+.mm-number {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	white-space: nowrap;
+}
+
+.mm-big {
+	background: linear-gradient(135deg, #c322ff 0%, #2469ff 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	font-size: calc(var(--font-text-size) * 2.6);
+	font-weight: var(--font-bold);
+	line-height: 1.05;
+	font-variant-numeric: tabular-nums;
+}
+
+.mm-of {
+	font-size: var(--font-ui-medium);
+	color: var(--text-muted);
+}
+
+.mm-facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px 0;
+	margin-top: 6px;
+	font-size: var(--font-ui-medium);
+	color: var(--text-muted);
+}
+
+.mm-facts span + span::before {
+	content: "·";
+	margin: 0 10px;
+	color: var(--text-faint);
+}
+
+.mm-stage {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	margin-top: 16px;
+}
+
+.mm-ask {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	text-align: center;
+}
+
+.mm-ask h2 {
+	margin: 0;
+	font-size: var(--h1-size);
+	line-height: 1.15;
+}
+
+.mm-ask p {
+	margin: 0;
+	max-width: 520px;
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.mm-ask-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 10px;
+	margin-top: 4px;
+}
+
+.mm-ask-row input[type="date"] {
+	height: auto;
+	padding: 7px 12px;
+	font-size: var(--font-ui-medium);
+}
+
+.mm-ask-row button {
+	height: auto;
+	padding: 8px 18px;
+	font-size: var(--font-ui-medium);
+	font-weight: var(--font-semibold);
+}
+
+.mm-root button.mm-link {
+	height: auto;
+	padding: 0;
+	border: none;
+	box-shadow: none;
+	background: none;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-semibold);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.mm-root button.mm-link:hover,
+.mm-root button.mm-link:focus-visible {
+	color: var(--text-normal);
+}
+
+.mm-status {
+	cursor: pointer;
+}
+
+.mm-how pre {
+	margin: 8px 0;
+}
+
+/* Narrower panes keep the text and give the boxes the room instead. */
+@container mm (max-width: 639px) {
+	.mm-root {
+		padding-left: 18px;
+		padding-right: 18px;
+	}
+}
+
+@container mm (max-width: 439px) {
+	.mm-head {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.mm-hero {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+	}
+}
+
+/* ---------- the life view: a tall poster with everything else beside it ---------- */
+
+.mm-root.is-life {
+	flex-direction: row;
+	justify-content: center;
+	align-items: flex-start;
+	gap: 28px;
+	padding-top: 12px;
+	padding-bottom: 12px;
+}
+
+.mm-root.is-life .mm-stage {
+	flex: none;
+	display: block;
+	margin-top: 0;
+}
+
+.mm-side {
+	flex: 0 1 340px;
+	min-width: 190px;
+	display: flex;
+	flex-direction: column;
+}
+
+.mm-side .mm-head {
+	flex-wrap: wrap;
+	row-gap: 10px;
+}
+
+.mm-side .mm-hero {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	margin-top: 20px;
+}
+
+.mm-side .mm-hero .mm-bar-row {
+	flex: none;
+}
+
+.mm-side .mm-number {
+	flex-wrap: wrap;
+	gap: 2px 10px;
+}
+
+.mm-side .mm-facts {
+	flex-direction: column;
+	gap: 4px;
+	margin-top: 14px;
+}
+
+.mm-side .mm-facts span + span::before {
+	content: none;
+}
+
+.mm-side .mm-caption {
+	min-height: 4.5em;
+	margin-top: 18px;
+	text-align: left;
+}
+
+/* No room for a whole life at a size worth looking at: the writing goes on top and the page scrolls like a poster. */
+.mm-root.is-life.is-poster {
+	flex-direction: column;
+	align-items: stretch;
+	gap: 16px;
+	height: auto;
+	min-height: 100%;
+	padding-bottom: 36px;
+}
+
+.mm-root.is-life.is-poster .mm-side {
+	order: -1;
+	flex: none;
+}
+
+.mm-root.is-life.is-poster .mm-side .mm-caption {
+	min-height: 1.5em;
+	margin-top: 10px;
+}
+
+.mm-root.is-life.is-poster .mm-stage {
+	align-self: center;
+}
