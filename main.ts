@@ -61,7 +61,8 @@ export default class MementoMoriPlugin extends Plugin {
 	}
 
 	async saveSettings(): Promise<void> {
-		this.settings = sanitize(this.settings);
+		// Cleaned in place, never replaced: the settings page holds on to this object, so a new one would lose every change after the first.
+		Object.assign(this.settings, sanitize(this.settings));
 		await this.saveData(this.settings);
 		this.refresh();
 	}

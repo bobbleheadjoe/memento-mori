@@ -117,7 +117,9 @@ export function drawLifeWeeks(parent: HTMLElement, life: LifeProgress, birthday:
 		mark.style.top = `${((a * STEP + CELL / 2) / height) * 100}%`;
 	}
 
-	const svg = poster.createSvg("svg", { cls: "mm-weeks", attr: { viewBox: `0 0 ${GRID_W} ${height}`, role: "img", "aria-label": `A life of ${life.years} years, one box per week` } });
+	// The description is a hidden line of text, not an aria-label: Obsidian's tooltips only work on HTML elements and fail on an SVG.
+	poster.createSpan({ cls: "mm-sr", text: `A life of ${life.years} years, one box per week` });
+	const svg = poster.createSvg("svg", { cls: "mm-weeks", attr: { viewBox: `0 0 ${GRID_W} ${height}`, "aria-hidden": "true" } });
 	const livedYears = Math.max(1, Math.min(life.years, life.age + 1));
 	for (let year = 0; year < life.years; year++) {
 		const fill = shade(year / Math.max(1, livedYears - 1));
@@ -157,7 +159,8 @@ export function drawYearDays(parent: HTMLElement, year: YearProgress): Graphic {
 	const body = wrap.createDiv({ cls: "mm-months" });
 	const labels = body.createDiv({ cls: "mm-month-names" });
 	for (let m = 1; m <= 12; m++) labels.createSpan({ text: monthName(m, "short") });
-	const svg = body.createSvg("svg", { cls: "mm-days", attr: { viewBox: `0 0 ${YEAR_W} ${YEAR_H}`, role: "img", "aria-label": `${year.year}, one box per day` } });
+	body.createSpan({ cls: "mm-sr", text: `${year.year}, one box per day` });
+	const svg = body.createSvg("svg", { cls: "mm-days", attr: { viewBox: `0 0 ${YEAR_W} ${YEAR_H}`, "aria-hidden": "true" } });
 	const idle = "Each box is one day, a row for each month.";
 	const caption = wrap.createDiv({ cls: "mm-caption", text: idle });
 	const jan1 = dayNumber({ y: year.year, m: 1, d: 1 });

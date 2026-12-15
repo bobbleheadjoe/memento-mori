@@ -559,3 +559,14 @@ svg.mm-days {
 .mm-root.is-life.is-poster .mm-stage {
 	align-self: center;
 }
+
+/* Read out by screen readers, never shown. */
+.mm-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
