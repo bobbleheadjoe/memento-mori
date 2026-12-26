@@ -65,7 +65,7 @@ birthday first.
 
 **With BRAT:** in the BRAT plugin's settings, click **Add beta plugin**, paste in `https://github.com/bobbleheadjoe/memento-mori`, and click **Add plugin**.
 
-**By hand:** download `memento-mori-0.1.0.zip` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest), unzip it into your vault's `.obsidian/plugins/` folder, then turn on **Memento Mori** in Settings → Community plugins.
+**By hand:** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest) into a new folder in your vault at `.obsidian/plugins/memento-mori/`, then turn on **Memento Mori** in Settings → Community plugins.
 
 ## About
 

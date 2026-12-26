@@ -1,4 +1,5 @@
-import { App, Editor, MarkdownPostProcessorContext, MarkdownRenderChild, Plugin, PluginSettingTab, Setting } from "obsidian";
+import { App, Editor, MarkdownPostProcessorContext, MarkdownRenderChild, Plugin, PluginSettingTab } from "obsidian";
+import type { Setting, SettingDefinitionItem } from "obsidian";
 import { moment } from "./src/moment";
 import { drawBar, drawLifeWeeks, drawTimeline, drawYearDays } from "./src/draw";
 import { BlockOptions, Style, blockText, parseOptions } from "./src/options";
@@ -256,102 +257,130 @@ class MementoMoriSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
-	display(): void {
-		const { containerEl } = this;
-		const s = this.plugin.settings;
-		containerEl.empty();
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		// Always read the settings through the plugin, never from a copy taken here: Obsidian keeps what this returns.
+		const plugin = this.plugin;
+		const fullLife = () => `The bar and the weeks are measured against ${plugin.settings.years} years. 80 is the usual choice.`;
 
-		new Setting(containerEl)
-			.setName("Your birthday")
-			.setDesc("Used to work out how much of your life has gone by. It's kept in this vault's settings and never sent anywhere. Leave it empty and the plugin only shows the year.")
-			.addText((t) => {
-				t.inputEl.type = "date";
-				t.inputEl.max = "9999-12-31";
-				t.setValue(s.birthday).onChange(async (v) => {
-					if (v && !parseDay(v)) return;
-					s.birthday = v;
-					await this.plugin.saveSettings();
-				});
-			})
-			.addExtraButton((b) =>
-				b
-					.setIcon("x")
-					.setTooltip("Clear")
-					.onClick(async () => {
-						s.birthday = "";
-						await this.plugin.saveSettings();
-						this.display();
-					}),
-			);
-
-		const years = new Setting(containerEl).setName("A full life");
-		const describe = () => years.setDesc(`The bar and the weeks are measured against ${s.years} years. 80 is the usual choice.`);
-		describe();
-		years.addSlider((sl) =>
-			sl
-				.setLimits(50, 110, 1)
-				.setValue(s.years)
-				.setDynamicTooltip()
-				.onChange(async (v) => {
-					s.years = v;
+		return [
+			{
+				name: "Your birthday",
+				desc: "Used to work out how much of your life has gone by. It's kept in this vault's settings and never sent anywhere. Leave it empty and the plugin only shows the year.",
+				render: (setting: Setting) => {
+					setting
+						.addText((t) => {
+							t.inputEl.type = "date";
+							t.inputEl.max = "9999-12-31";
+							t.setValue(plugin.settings.birthday).onChange(async (v) => {
+								if (v && !parseDay(v)) return;
+								plugin.settings.birthday = v;
+								await plugin.saveSettings();
+							});
+						})
+						.addExtraButton((b) =>
+							b
+								.setIcon("x")
+								.setTooltip("Clear")
+								.onClick(async () => {
+									plugin.settings.birthday = "";
+									await plugin.saveSettings();
+									this.update();
+								}),
+						);
+				},
+			},
+			{
+				name: "A full life",
+				desc: fullLife(),
+				render: (years: Setting) => {
+					const describe = () => years.setDesc(fullLife());
 					describe();
-					await this.plugin.saveSettings();
-				}),
-		);
-
-		new Setting(containerEl)
-			.setName("In notes, show")
-			.setDesc("What a memento-mori block draws when it doesn't say. Any block can ask for its own with a style line.")
-			.addDropdown((d) =>
-				d
-					.addOption("bar", "A bar")
-					.addOption("grid", "Boxes (weeks and days)")
-					.setValue(s.blockStyle)
-					.onChange(async (v) => {
-						s.blockStyle = v === "grid" ? "grid" : "bar";
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName("Status bar")
-			.setDesc("What to show at the bottom of the window. Click it to open Memento Mori.")
-			.addDropdown((d) =>
-				d
-					.addOption("off", "Nothing")
-					.addOption("year", "This year")
-					.addOption("life", "My life")
-					.addOption("both", "Both")
-					.setValue(s.statusBar)
-					.onChange(async (v) => {
-						s.statusBar = v as StatusBar;
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl)
-			.setName("Percentages")
-			.setDesc("How precisely to show them.")
-			.addDropdown((d) =>
-				d
-					.addOption("0", "52%")
-					.addOption("1", "52.4%")
-					.addOption("2", "52.38%")
-					.setValue(String(s.decimals))
-					.onChange(async (v) => {
-						s.decimals = Number(v);
-						await this.plugin.saveSettings();
-					}),
-			);
-
-		new Setting(containerEl).setName("Adding it to a note").setHeading();
-		const how = containerEl.createDiv({ cls: "mm-how" });
-		how.createEl("p", { text: "Run “Memento Mori: Add to this note”, or type a block like this one. In a daily note it shows that note's day; anywhere else it shows today." });
-		how.createEl("pre").createEl("code", { text: blockText({ show: "both", style: "bar" }) });
-		const list = how.createEl("ul");
-		list.createEl("li", { text: "show: life, year or both" });
-		list.createEl("li", { text: "style: bar, grid (weeks of your life, days of the year) or timeline (the year as months)" });
-		list.createEl("li", { text: "date: 2027-01-01 to show a fixed day" });
-		list.createEl("li", { text: "label: no to leave the name off a bar" });
+					years.addSlider((sl) =>
+						sl
+							.setLimits(50, 110, 1)
+							.setValue(plugin.settings.years)
+							.setDynamicTooltip()
+							.onChange(async (v) => {
+								plugin.settings.years = v;
+								describe();
+								await plugin.saveSettings();
+							}),
+					);
+				},
+			},
+			{
+				name: "In notes, show",
+				desc: "What a memento-mori block draws when it doesn't say. Any block can ask for its own with a style line.",
+				render: (setting: Setting) => {
+					setting.addDropdown((d) =>
+						d
+							.addOption("bar", "A bar")
+							.addOption("grid", "Boxes (weeks and days)")
+							.setValue(plugin.settings.blockStyle)
+							.onChange(async (v) => {
+								plugin.settings.blockStyle = v === "grid" ? "grid" : "bar";
+								await plugin.saveSettings();
+							}),
+					);
+				},
+			},
+			{
+				name: "Status bar",
+				desc: "What to show at the bottom of the window. Click it to open Memento Mori.",
+				render: (setting: Setting) => {
+					setting.addDropdown((d) =>
+						d
+							.addOption("off", "Nothing")
+							.addOption("year", "This year")
+							.addOption("life", "My life")
+							.addOption("both", "Both")
+							.setValue(plugin.settings.statusBar)
+							.onChange(async (v) => {
+								plugin.settings.statusBar = v as StatusBar;
+								await plugin.saveSettings();
+							}),
+					);
+				},
+			},
+			{
+				name: "Percentages",
+				desc: "How precisely to show them.",
+				render: (setting: Setting) => {
+					setting.addDropdown((d) =>
+						d
+							.addOption("0", "52%")
+							.addOption("1", "52.4%")
+							.addOption("2", "52.38%")
+							.setValue(String(plugin.settings.decimals))
+							.onChange(async (v) => {
+								plugin.settings.decimals = Number(v);
+								await plugin.saveSettings();
+							}),
+					);
+				},
+			},
+			{
+				type: "group",
+				heading: "Adding it to a note",
+				items: [
+					{
+						// Not a setting: the how-to text, drawn as a row with no title.
+						name: " ",
+						id: "how",
+						searchable: false,
+						render: (setting: Setting) => {
+							const how = setting.infoEl.createDiv({ cls: "mm-how" });
+							how.createEl("p", { text: "Run “Memento Mori: Add to this note”, or type a block like this one. In a daily note it shows that note's day; anywhere else it shows today." });
+							how.createEl("pre").createEl("code", { text: blockText({ show: "both", style: "bar" }) });
+							const list = how.createEl("ul");
+							list.createEl("li", { text: "show: life, year or both" });
+							list.createEl("li", { text: "style: bar, grid (weeks of your life, days of the year) or timeline (the year as months)" });
+							list.createEl("li", { text: "date: 2027-01-01 to show a fixed day" });
+							list.createEl("li", { text: "label: no to leave the name off a bar" });
+						},
+					},
+				],
+			},
+		];
 	}
 }
