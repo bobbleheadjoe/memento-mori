@@ -1,4 +1,5 @@
-import { App, Editor, MarkdownPostProcessorContext, MarkdownRenderChild, Plugin, PluginSettingTab, Setting, moment } from "obsidian";
+import { App, Editor, MarkdownPostProcessorContext, MarkdownRenderChild, Plugin, PluginSettingTab, Setting } from "obsidian";
+import { moment } from "./src/moment";
 import { drawBar, drawLifeWeeks, drawTimeline, drawYearDays } from "./src/draw";
 import { BlockOptions, Style, blockText, parseOptions } from "./src/options";
 import { Day, dayKey, lifeProgress, parseDay, percent, todayOf, yearProgress } from "./src/time";
@@ -20,8 +21,27 @@ interface Settings {
 
 const DEFAULTS: Settings = { birthday: "", years: 80, statusBar: "year", blockStyle: "bar", decimals: 1 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Any = any;
+/** The parts of Obsidian this plugin reads that aren't in its public types. All optional, so a change there can't break it. */
+interface DailySettings {
+	enabled?: boolean;
+	format?: string;
+}
+interface CalendarSet {
+	id?: string;
+	day?: DailySettings;
+}
+interface PeriodicNotesSettings {
+	daily?: DailySettings;
+	calendarSets?: CalendarSet[];
+	activeCalendarSet?: string;
+}
+interface InternalApp extends App {
+	setting?: { open?: () => void; openTabById?: (id: string) => void };
+	plugins?: { getPlugin?: (id: string) => { settings?: PeriodicNotesSettings } | null | undefined };
+	internalPlugins?: {
+		getPluginById?: (id: string) => { enabled?: boolean; instance?: { options?: { format?: string } } } | null | undefined;
+	};
+}
 
 export default class MementoMoriPlugin extends Plugin {
 	settings: Settings = { ...DEFAULTS };
@@ -93,7 +113,7 @@ export default class MementoMoriPlugin extends Plugin {
 	}
 
 	openSettings(): void {
-		const setting = (this.app as Any).setting;
+		const setting = (this.app as InternalApp).setting;
 		setting?.open?.();
 		setting?.openTabById?.(this.manifest.id);
 	}
@@ -133,9 +153,9 @@ export default class MementoMoriPlugin extends Plugin {
 	}
 
 	private dailyFormat(): string {
-		const app = this.app as Any;
+		const app = this.app as InternalApp;
 		const periodic = app.plugins?.getPlugin?.("periodic-notes")?.settings;
-		const set = periodic?.calendarSets?.find((c: Any) => c.id === periodic.activeCalendarSet) ?? periodic?.calendarSets?.[0];
+		const set = periodic?.calendarSets?.find((c) => c.id === periodic.activeCalendarSet) ?? periodic?.calendarSets?.[0];
 		const daily = periodic?.daily ?? set?.day;
 		if (daily?.enabled && daily.format) return daily.format;
 		const core = app.internalPlugins?.getPluginById?.("daily-notes");
