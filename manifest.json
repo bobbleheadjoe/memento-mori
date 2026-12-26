@@ -1,8 +1,8 @@
 {
 	"id": "memento-mori",
 	"name": "Memento Mori",
-	"version": "0.1.1",
-	"minAppVersion": "1.5.0",
+	"version": "0.1.2",
+	"minAppVersion": "1.7.2",
 	"description": "See how much of the year, and of your life, has gone by: as a simple bar, a year of days, or your life in weeks.",
 	"author": "Mike Schmitz",
 	"authorUrl": "https://practicalpkm.com",
