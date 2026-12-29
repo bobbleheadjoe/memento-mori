@@ -370,7 +370,7 @@ class MementoMoriSettingTab extends PluginSettingTab {
 						searchable: false,
 						render: (setting: Setting) => {
 							const how = setting.infoEl.createDiv({ cls: "mm-how" });
-							how.createEl("p", { text: "Run “Memento Mori: Add to this note”, or type a block like this one. In a daily note it shows that note's day; anywhere else it shows today." });
+							how.createEl("p", { text: "Run “Practical PKM Memento Mori: Add to this note”, or type a block like this one. In a daily note it shows that note's day; anywhere else it shows today." });
 							how.createEl("pre").createEl("code", { text: blockText({ show: "both", style: "bar" }) });
 							const list = how.createEl("ul");
 							list.createEl("li", { text: "show: life, year or both" });

@@ -6,7 +6,7 @@ It works the moment it's installed: the year needs nothing from you. Add your bi
 
 ## What you get
 
-- **A view of its own** (the hourglass in the ribbon, or **Memento Mori: Open Memento Mori**) with two tabs:
+- **A view of its own** (the hourglass in the ribbon, or **Practical PKM Memento Mori: Open Memento Mori**) with two tabs:
   - **My life:** one box for every week of an 80-year life, as on the "Your Life in Weeks" poster: 52 to a row,
     a row for each year, in one continuous grid. The weeks you've lived are filled in, this week stands out, the
     rest are still empty. Ages run down the side and week numbers across the top. Point at a box to see which
@@ -18,7 +18,7 @@ It works the moment it's installed: the year needs nothing from you. Add your bi
 
 ## In a note
 
-Run **Memento Mori: Add to this note**, or type a block:
+Run **Practical PKM Memento Mori: Add to this note**, or type a block:
 
 ````markdown
 ```memento-mori
@@ -65,7 +65,7 @@ birthday first.
 
 **With BRAT:** in the BRAT plugin's settings, click **Add beta plugin**, paste in `https://github.com/bobbleheadjoe/memento-mori`, and click **Add plugin**.
 
-**By hand:** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest) into a new folder in your vault at `.obsidian/plugins/practical-pkm-memento-mori/`, then turn on **Memento Mori** in Settings → Community plugins.
+**By hand:** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest) into a new folder in your vault at `.obsidian/plugins/practical-pkm-memento-mori/`, then turn on **Practical PKM Memento Mori** in Settings → Community plugins.
 
 ## About
 
