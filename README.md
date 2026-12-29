@@ -57,7 +57,7 @@ Because a daily note shows its own day, last March's note still shows last March
 
 ## Privacy
 
-Your birthday is saved in this vault's plugin settings (`.obsidian/plugins/memento-mori/data.json`) and nowhere
+Your birthday is saved in this vault's plugin settings (`.obsidian/plugins/practical-pkm-memento-mori/data.json`) and nowhere
 else. The plugin makes no network requests. If you share a copy of your vault, that file goes with it, so clear the
 birthday first.
 
@@ -65,7 +65,7 @@ birthday first.
 
 **With BRAT:** in the BRAT plugin's settings, click **Add beta plugin**, paste in `https://github.com/bobbleheadjoe/memento-mori`, and click **Add plugin**.
 
-**By hand:** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest) into a new folder in your vault at `.obsidian/plugins/memento-mori/`, then turn on **Memento Mori** in Settings → Community plugins.
+**By hand:** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/bobbleheadjoe/memento-mori/releases/latest) into a new folder in your vault at `.obsidian/plugins/practical-pkm-memento-mori/`, then turn on **Memento Mori** in Settings → Community plugins.
 
 ## About
 
