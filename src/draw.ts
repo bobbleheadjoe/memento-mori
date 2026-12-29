@@ -170,13 +170,32 @@ export function drawYearDays(parent: HTMLElement, year: YearProgress): Graphic {
 			n++;
 			const state = n < year.dayOfYear ? "is-lived" : n === year.dayOfYear ? "is-now" : "is-ahead";
 			const rect = svg.createSvg("rect", { cls: ["mm-box", state], attr: { x: (d - 1) * DAY_STEP, y: (m - 1) * DAY_STEP, width: DAY_CELL, height: DAY_CELL, rx: 4 } });
+			rect.dataset.month = String(m);
 			if (state === "is-lived") rect.setAttr("fill", shade((n - 1) / Math.max(1, year.dayOfYear - 2)));
 		}
 	}
+	// Each month name sits beside its own row. Where the boxes are smaller than the names (a phone, a narrow pane),
+	// the rows move apart to make room, so a name never drifts onto its neighbor's row.
+	let pitch = DAY_STEP;
+	const layout = () => {
+		const width = svg.clientWidth;
+		const name = labels.firstElementChild as HTMLElement | null;
+		if (!width || !name) return;
+		const scale = width / YEAR_W;
+		const want = Math.max(DAY_STEP, (name.offsetHeight + 2) / scale);
+		if (Math.abs(want - pitch) > 0.01) {
+			pitch = want;
+			svg.setAttr("viewBox", `0 0 ${YEAR_W} ${11 * pitch + DAY_CELL}`);
+			svg.querySelectorAll<SVGRectElement>("rect").forEach((r) => r.setAttr("y", (Number(r.dataset.month) - 1) * pitch));
+		}
+		labels.style.top = `${(-(pitch - DAY_CELL) / 2) * scale}px`;
+		labels.style.height = `${12 * pitch * scale}px`;
+	};
+	new ResizeObserver(layout).observe(svg);
 	svg.addEventListener("pointermove", (e: PointerEvent) => {
 		const box = svg.getBoundingClientRect();
 		if (!box.width) return;
-		const m = Math.min(12, Math.max(1, Math.floor((((e.clientY - box.top) / box.height) * YEAR_H) / DAY_STEP) + 1));
+		const m = Math.min(12, Math.max(1, Math.floor((((e.clientY - box.top) / box.height) * (11 * pitch + DAY_CELL)) / pitch) + 1));
 		const d = Math.min(daysInMonth(year.year, m), Math.max(1, Math.floor((((e.clientX - box.left) / box.width) * YEAR_W) / DAY_STEP) + 1));
 		const number = dayNumber({ y: year.year, m, d });
 		const of = number - jan1 + 1;

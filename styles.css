@@ -146,11 +146,17 @@ svg.mm-days {
 }
 
 .mm-months {
-	display: grid;
-	grid-template-columns: 40px minmax(0, 1fr);
+	position: relative;
+	padding-left: 40px;
 }
 
+/* Placed beside the rows by the plugin, so the names can never make the grid taller than its boxes. */
 .mm-month-names {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 40px;
+	height: 100%;
 	display: grid;
 	grid-template-rows: repeat(12, minmax(0, 1fr));
 	align-items: center;
@@ -272,6 +278,8 @@ svg.mm-days {
 	margin: 0 auto;
 	/* The bottom padding keeps everything clear of Obsidian's status bar, which floats over the corner. */
 	padding: 12px 28px 36px;
+	/* On a phone, Obsidian's floating bar sits over the bottom of the pane: leave it the room it asks for. */
+	padding-bottom: max(36px, var(--view-bottom-spacing, 0px));
 	display: flex;
 	flex-direction: column;
 }
@@ -543,7 +551,7 @@ svg.mm-days {
 	gap: 16px;
 	height: auto;
 	min-height: 100%;
-	padding-bottom: 36px;
+	padding-bottom: max(36px, var(--view-bottom-spacing, 0px));
 }
 
 .mm-root.is-life.is-poster .mm-side {
